@@ -22,21 +22,44 @@
       border: 6px solid #222;
       border-radius: 50% 50% 45% 45% / 55% 55% 40% 40%;
       width: 310px;
-      height: 360px;
+      height: 365px;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       box-shadow: 0 15px 30px rgba(0,0,0,0.6), inset 0 5px 15px rgba(255,255,255,0.4);
       padding: 20px;
+      position: relative;
+    }
+
+    .header-bar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 10px;
     }
 
     .title {
       font-weight: bold;
       font-size: 14px;
       letter-spacing: 2px;
-      margin-bottom: 10px;
       text-shadow: 1px 1px 0 #000;
+    }
+
+    .sound-btn {
+      background: #222;
+      color: #fff;
+      border: 2px solid #fff;
+      border-radius: 50%;
+      width: 24px;
+      height: 24px;
+      font-size: 11px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
     }
 
     .screen {
@@ -124,7 +147,10 @@
 <body>
 
   <div class="device">
-    <div class="title">TMNT • MIKEY</div>
+    <div class="header-bar">
+      <div class="title">TMNT • MIKEY</div>
+      <button class="sound-btn" id="soundToggle" onclick="toggleSound()">🔊</button>
+    </div>
     
     <div class="screen">
       <div class="stats">
@@ -160,6 +186,7 @@
     const msg = document.getElementById('msg');
     const hungerEl = document.getElementById('hunger');
     const happyEl = document.getElementById('happy');
+    const soundToggle = document.getElementById('soundToggle');
 
     const FRAME_WIDTH = 128;
     let currentFrame = 0;
@@ -167,6 +194,73 @@
     let hunger = 50;
     let happy = 50;
     let loopInterval = null;
+    let soundEnabled = true;
+    let audioCtx = null;
+
+    // Inicializa sintetizador 8-bit
+    function initAudio() {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AudioContext();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    }
+
+    function playTone(freq, duration, delay = 0, type = 'square') {
+      if (!soundEnabled) return;
+      initAudio();
+
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay);
+
+      gain.gain.setValueAtTime(0.08, audioCtx.currentTime + delay);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + duration);
+
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+
+      osc.start(audioCtx.currentTime + delay);
+      osc.stop(audioCtx.currentTime + delay + duration);
+    }
+
+    function sfxCrack(step) {
+      playTone(220 + (step * 70), 0.12, 0, 'square');
+    }
+
+    function sfxHatchFanfare() {
+      playTone(523.25, 0.12, 0.00); // Do
+      playTone(659.25, 0.12, 0.12); // Mi
+      playTone(783.99, 0.12, 0.24); // Sol
+      playTone(1046.50, 0.30, 0.36); // Do agudo
+    }
+
+    function sfxPizza() {
+      playTone(587.33, 0.09, 0.00); // Re
+      playTone(880.00, 0.18, 0.09); // La
+    }
+
+    function sfxPlay() {
+      playTone(440.00, 0.08, 0.00); // La
+      playTone(554.37, 0.08, 0.09); // Do#
+      playTone(659.25, 0.08, 0.18); // Mi
+      playTone(880.00, 0.16, 0.27); // La agudo
+    }
+
+    function sfxReset() {
+      playTone(400, 0.10, 0.00, 'sawtooth');
+      playTone(250, 0.20, 0.10, 'sawtooth');
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      soundToggle.textContent = soundEnabled ? '🔊' : '🔇';
+      if (soundEnabled) playTone(660, 0.08);
+    }
 
     function setFrame(index) {
       currentFrame = index;
@@ -181,6 +275,7 @@
       } else if (state === 'baby') {
         hunger = Math.min(100, hunger + 15);
         updateStats();
+        sfxPizza();
         showMessage('¡Cowabunga! Qué rica pizza');
       }
     }
@@ -192,6 +287,7 @@
 
       const hatchTimer = setInterval(() => {
         setFrame(frame);
+        sfxCrack(frame);
         frame++;
         if (frame > 5) {
           clearInterval(hatchTimer);
@@ -202,6 +298,7 @@
 
     function startBabyIdle() {
       state = 'baby';
+      sfxHatchFanfare();
       showMessage('¡Nació Mikey bebé!');
       const idleFrames = Array.of(6, 7, 8, 9);
       let i = 0;
@@ -215,12 +312,14 @@
 
     function play() {
       if (state !== 'baby') {
+        playTone(150, 0.15, 0, 'sawtooth');
         showMessage('¡Primero rompe el huevo!');
         return;
       }
       happy = Math.min(100, happy + 15);
       hunger = Math.max(0, hunger - 5);
       updateStats();
+      sfxPlay();
       showMessage('¡Booyakasha! +Felicidad');
     }
 
@@ -231,6 +330,7 @@
       happy = 50;
       updateStats();
       setFrame(0);
+      sfxReset();
       showMessage('¡Toca para eclosionar!');
     }
 
