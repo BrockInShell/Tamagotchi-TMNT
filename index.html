@@ -203,7 +203,7 @@
     function startBabyIdle() {
       state = 'baby';
       showMessage('¡Nació Mikey bebé!');
-      const idleFrames = new Array[6, 7, 8, 9];
+      const idleFrames = Array.of(6, 7, 8, 9);
       let i = 0;
 
       clearInterval(loopInterval);
