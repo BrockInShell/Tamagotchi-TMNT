@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TMNT Tamagotchi - Mikey</title>
+  <style>
+    body {
+      background-color: #1a1a2e;
+      color: #fff;
+      font-family: 'Courier New', Courier, monospace;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+      user-select: none;
+    }
+
+    .device {
+      background: linear-gradient(145deg, #ff7b00, #d65a00);
+      border: 6px solid #222;
+      border-radius: 50% 50% 45% 45% / 55% 55% 40% 40%;
+      width: 310px;
+      height: 360px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 15px 30px rgba(0,0,0,0.6), inset 0 5px 15px rgba(255,255,255,0.4);
+      padding: 20px;
+    }
+
+    .title {
+      font-weight: bold;
+      font-size: 14px;
+      letter-spacing: 2px;
+      margin-bottom: 10px;
+      text-shadow: 1px 1px 0 #000;
+    }
+
+    .screen {
+      background-color: #9bbc0f;
+      border: 8px solid #2d3436;
+      border-radius: 12px;
+      width: 210px;
+      height: 190px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 10px;
+      box-shadow: inset 0 4px 10px rgba(0,0,0,0.3);
+      position: relative;
+    }
+
+    .stats {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: bold;
+      color: #0f380f;
+    }
+
+    .sprite-container {
+      width: 128px;
+      height: 128px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+
+    #sprite {
+      width: 128px;
+      height: 128px;
+      background-image: url('1798251679891.png');
+      background-size: 1280px 128px;
+      background-repeat: no-repeat;
+      image-rendering: pixelated;
+    }
+
+    .status-text {
+      text-align: center;
+      font-size: 12px;
+      font-weight: bold;
+      color: #0f380f;
+      height: 16px;
+    }
+
+    .buttons {
+      display: flex;
+      gap: 22px;
+      margin-top: 22px;
+    }
+
+    .btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background-color: #2ecc71;
+      border: 3px solid #222;
+      box-shadow: 0 4px 0 #111;
+      cursor: pointer;
+      font-weight: bold;
+      font-size: 10px;
+      color: #111;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #111;
+    }
+
+    .btn-label {
+      text-align: center;
+      font-size: 10px;
+      margin-top: 4px;
+      font-weight: bold;
+      text-shadow: 1px 1px 0 #000;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="device">
+    <div class="title">TMNT • MIKEY</div>
+    
+    <div class="screen">
+      <div class="stats">
+        <span>🍕 <span id="hunger">50</span>%</span>
+        <span>⚡ <span id="happy">50</span>%</span>
+      </div>
+
+      <div class="sprite-container">
+        <div id="sprite"></div>
+      </div>
+
+      <div class="status-text" id="msg">¡Toca para eclosionar!</div>
+    </div>
+
+    <div class="buttons">
+      <div>
+        <button class="btn" onclick="hatchOrFeed()">A</button>
+        <div class="btn-label">PIZZA</div>
+      </div>
+      <div>
+        <button class="btn" onclick="play()">B</button>
+        <div class="btn-label">JUGAR</div>
+      </div>
+      <div>
+        <button class="btn" onclick="resetEgg()">C</button>
+        <div class="btn-label">RESET</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const sprite = document.getElementById('sprite');
+    const msg = document.getElementById('msg');
+    const hungerEl = document.getElementById('hunger');
+    const happyEl = document.getElementById('happy');
+
+    const FRAME_WIDTH = 128;
+    let currentFrame = 0;
+    let state = 'egg';
+    let hunger = 50;
+    let happy = 50;
+    let loopInterval = null;
+
+    function setFrame(index) {
+      currentFrame = index;
+      sprite.style.backgroundPosition = `-${index * FRAME_WIDTH}px 0px`;
+    }
+
+    setFrame(0);
+
+    function hatchOrFeed() {
+      if (state === 'egg') {
+        startHatching();
+      } else if (state === 'baby') {
+        hunger = Math.min(100, hunger + 15);
+        updateStats();
+        showMessage('¡Cowabunga! Qué rica pizza');
+      }
+    }
+
+    function startHatching() {
+      state = 'hatching';
+      showMessage('¡El mutágeno hace efecto!');
+      let frame = 0;
+
+      const hatchTimer = setInterval(() => {
+        setFrame(frame);
+        frame++;
+        if (frame > 5) {
+          clearInterval(hatchTimer);
+          startBabyIdle();
+        }
+      }, 450);
+    }
+
+    function startBabyIdle() {
+      state = 'baby';
+      showMessage('¡Nació Mikey bebé!');
+      const idleFrames =;
+      let i = 0;
+
+      clearInterval(loopInterval);
+      loopInterval = setInterval(() => {
+        setFrame(idleFrames[i]);
+        i = (i + 1) % idleFrames.length;
+      }, 500);
+    }
+
+    function play() {
+      if (state !== 'baby') {
+        showMessage('¡Primero rompe el huevo!');
+        return;
+      }
+      happy = Math.min(100, happy + 15);
+      hunger = Math.max(0, hunger - 5);
+      updateStats();
+      showMessage('¡Booyakasha! +Felicidad');
+    }
+
+    function resetEgg() {
+      clearInterval(loopInterval);
+      state = 'egg';
+      hunger = 50;
+      happy = 50;
+      updateStats();
+      setFrame(0);
+      showMessage('¡Toca para eclosionar!');
+    }
+
+    function updateStats() {
+      hungerEl.textContent = hunger;
+      happyEl.textContent = happy;
+    }
+
+    function showMessage(text) {
+      msg.textContent = text;
+    }
+
+    setInterval(() => {
+      if (state === 'baby') {
+        hunger = Math.max(0, hunger - 2);
+        happy = Math.max(0, happy - 2);
+        updateStats();
+        if (hunger < 20) showMessage('Mikey tiene hambre...');
+      }
+    }, 10000);
+  </script>
+</body>
+</html>
