@@ -200,6 +200,22 @@
     </div>
   </div>
 
+  let estaCaminando = false;
+
+setInterval(() => {
+  // Solo camina si ya nació Mikey (si aparece la foto sentado o caminando)
+  if (sprite.innerHTML.includes("1798251679891.png") || sprite.innerHTML.includes("Tortuguita bebe.gif")) {
+    estaCaminando = !estaCaminando;
+    if (estaCaminando) {
+      sprite.innerHTML = `<img src="Tortuguita bebe.gif" style="width: 110px; height: 110px; image-rendering: pixelated;">`;
+      sprite.classList.add("caminando");
+    } else {
+      sprite.innerHTML = `<img src="1798251679891.png" style="width: 110px; height: 110px; image-rendering: pixelated;">`;
+      sprite.classList.remove("caminando");
+    }
+  }
+}, 8000);
+
   <script>
     const sprite = document.getElementById('sprite');
     const msg = document.getElementById('msg');
