@@ -4,6 +4,25 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>TMNT Tamagotchi - Mikey</title>
+  .sprite-mikey {
+  width: 120px;
+  height: 120px;
+  image-rendering: pixelated;
+}
+
+.caminando {
+  animation: pasear 8s linear infinite;
+}
+
+@keyframes pasear {
+  0%   { transform: translateX(0px) scaleX(1); }
+  25%  { transform: translateX(-60px) scaleX(1); }
+  26%  { transform: translateX(-60px) scaleX(-1); }
+  75%  { transform: translateX(60px) scaleX(-1); }
+  76%  { transform: translateX(60px) scaleX(1); }
+  100% { transform: translateX(0px) scaleX(1); }
+}
+  
   <style>
     body {
       background-color: #1a1a2e;
