@@ -9,8 +9,9 @@
   height: 120px;
   image-rendering: pixelated;
 }
-
-.caminando {
+ 
+  <style>
+   .caminando {
   animation: pasear 8s linear infinite;
 }
 
@@ -22,8 +23,6 @@
   76%  { transform: translateX(60px) scaleX(1); }
   100% { transform: translateX(0px) scaleX(1); }
 }
-  
-  <style>
     body {
       background-color: #1a1a2e;
       color: #fff;
@@ -200,7 +199,10 @@
     </div>
   </div>
 
-  let estaCaminando = false;
+  
+
+  <script>
+let estaCaminando = false;
 
 setInterval(() => {
   // Solo camina si ya nació Mikey (si aparece la foto sentado o caminando)
@@ -215,8 +217,7 @@ setInterval(() => {
     }
   }
 }, 8000);
-
-  <script>
+    
     const sprite = document.getElementById('sprite');
     const msg = document.getElementById('msg');
     const hungerEl = document.getElementById('hunger');
