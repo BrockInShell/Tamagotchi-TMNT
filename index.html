@@ -96,7 +96,6 @@
       position: relative;
     }
 
-    /* Base común para todos los sprites (32x32 escalados x3 = 96px) */
     .sprite-box {
       width: 96px !important;
       height: 96px !important;
@@ -104,7 +103,6 @@
       image-rendering: pixelated;
     }
 
-    /* 1. Sheet de eclosión (10 cuadros = 960px) */
     .sheet-eclosion {
       background-image: url('1798251679891.png');
       background-size: 960px 96px !important;
@@ -129,7 +127,6 @@
       to   { background-position: -864px 0px; }
     }
 
-    /* 2. Sentado existiendo (6 cuadros = 576px) */
     .estado-sentado {
       background-image: url('mikeysentado.png');
       background-size: 576px 96px !important;
@@ -141,7 +138,6 @@
       to   { background-position: -576px 0px; }
     }
 
-    /* 3. Gateando de un lado a otro (11 cuadros = 1056px) */
     .estado-caminando {
       background-image: url('1798401072347.png');
       background-size: 1056px 96px !important;
@@ -162,7 +158,6 @@
       100% { transform: translateX(0px) scaleX(1); }
     }
 
-    /* 4. Comiendo pizza (10 cuadros = 960px) */
     .estado-comiendo {
       background-image: url('mikeycomiendo.png');
       background-size: 960px 96px !important;
@@ -174,7 +169,6 @@
       to   { background-position: -960px 0px; }
     }
 
-    /* 5. Jugando / Festejando (5 cuadros = 480px) */
     .estado-jugando {
       background-image: url('mikeyjugando.png');
       background-size: 480px 96px !important;
@@ -376,23 +370,24 @@
 
       accionTimeout = setTimeout(() => {
         if (estado === 'jugando') {
-estado = 'sentado';
-actualizarVista();
-}
-}, 3500);
-}
-function resetEgg() {
-clearTimeout(accionTimeout);
-beep(320, 0.15);
-estado = 'huevo';
-hunger = 50;
-happy = 50;
-msg.textContent = '¡Toca PIZZA para nacer!';
-updateStats();
-actualizarVista();
-}
-// Alterna solo entre sentado y gateando cada 8 segundos cuando no está comiendo/jugando
-setInterval(() => {
+          estado = 'sentado';
+          actualizarVista();
+        }
+      }, 3500);
+    }
+
+    function resetEgg() {
+      clearTimeout(accionTimeout);
+      beep(320, 0.15);
+      estado = 'huevo';
+      hunger = 50;
+      happy = 50;
+      msg.textContent = '¡Toca PIZZA para nacer!';
+      updateStats();
+      actualizarVista();
+    }
+
+    setInterval(() => {
 if (estado === 'sentado') {
 estado = 'caminando';
 actualizarVista();
@@ -401,7 +396,6 @@ estado = 'sentado';
 actualizarVista();
 }
 }, 8000);
-// Baja un poco las barras con el tiempo
 setInterval(() => {
 if (estado === 'huevo' || estado === 'naciendo') return;
 hunger = Math.max(0, hunger - 1);
