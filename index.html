@@ -96,17 +96,17 @@
       position: relative;
     }
 
-    /* Sheet original de 10 cuadros (huevo + eclosión + sentado) */
+    /* Sheet original: 11 cuadros de 96px = 1056px */
     .sheet-original {
-      width: 96px;
-      height: 96px;
+      width: 96px !important;
+      height: 96px !important;
       background-image: url('1798251679891.png');
       background-repeat: no-repeat;
-      background-size: 960px 96px; /* 10 cuadros * 96px */
+      background-size: 1056px 96px !important;
       image-rendering: pixelated;
     }
 
-    /* Estado 1: Huevo quieto/latiendo (cuadro 0) */
+    /* Estado 1: Huevo (cuadro 0) */
     .estado-huevo {
       background-position: 0px 0px;
       animation: latidoHuevo 1s infinite ease-in-out;
@@ -127,23 +127,23 @@
       to   { background-position: -672px 0px; }
     }
 
-    /* Estado 3: Mikey sentado parpadeando (cuadros 6 al 9) */
+    /* Estado 3: Mikey sentado (cuadros 6 al 10 -> 5 cuadros) */
     .estado-sentado {
-      animation: animSentado 2.2s steps(4) infinite;
+      animation: animSentado 2.2s steps(5) infinite;
     }
 
     @keyframes animSentado {
       from { background-position: -576px 0px; }
-      to   { background-position: -960px 0px; }
+      to   { background-position: -1056px 0px; }
     }
 
-    /* Estado 4: Mikey gateando (sheet nuevo de 11 cuadros a 3 FPS) */
+    /* Estado 4: Mikey gateando (sheet de 11 cuadros) */
     .sheet-caminando {
-      width: 96px;
-      height: 96px;
+      width: 96px !important;
+      height: 96px !important;
       background-image: url('1798401072347.png');
       background-repeat: no-repeat;
-      background-size: 1056px 96px; /* 11 cuadros * 96px */
+      background-size: 1056px 96px !important;
       image-rendering: pixelated;
       animation: animGateo 3.66s steps(11) infinite, moverPantalla 8s linear infinite;
     }
@@ -252,7 +252,7 @@
     const happyEl = document.getElementById('happy');
     const soundBtn = document.getElementById('soundToggle');
 
-    let estado = 'huevo'; // 'huevo', 'naciendo', 'sentado', 'caminando'
+    let estado = 'huevo';
     let hunger = 50;
     let happy = 50;
     let soundOn = true;
@@ -346,7 +346,6 @@
       actualizarVista();
     }
 
-    // Alterna solo entre sentado y caminando cada 8 segundos
     setInterval(() => {
       if (estado === 'sentado') {
         estado = 'caminando';
@@ -357,7 +356,6 @@
       }
     }, 8000);
 
-    // Baja un poco las barras con el tiempo
     setInterval(() => {
       if (estado === 'huevo' || estado === 'naciendo') return;
       hunger = Math.max(0, hunger - 1);
