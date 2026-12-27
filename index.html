@@ -96,17 +96,20 @@
       position: relative;
     }
 
-    /* Sheet original: 11 cuadros de 96px = 1056px */
-    .sheet-original {
+    /* Base común para todos los sprites (32x32 escalados x3 = 96px) */
+    .sprite-box {
       width: 96px !important;
       height: 96px !important;
-      background-image: url('1798251679891.png');
       background-repeat: no-repeat;
-      background-size: 1056px 96px !important;
       image-rendering: pixelated;
     }
 
-    /* Estado 1: Huevo (cuadro 0) */
+    /* 1. Sheet de eclosión (10 cuadros = 960px) */
+    .sheet-eclosion {
+      background-image: url('1798251679891.png');
+      background-size: 960px 96px !important;
+    }
+
     .estado-huevo {
       background-position: 0px 0px;
       animation: latidoHuevo 1s infinite ease-in-out;
@@ -117,34 +120,31 @@
       50% { transform: scale(1.06); }
     }
 
-    /* Estado 2: Eclosión (cuadros 1 al 6) */
     .estado-naciendo {
-      animation: animEclosion 1.8s steps(6) forwards;
+      animation: animEclosion 2.5s steps(9) forwards;
     }
 
     @keyframes animEclosion {
-      from { background-position: -96px 0px; }
-      to   { background-position: -672px 0px; }
+      from { background-position: 0px 0px; }
+      to   { background-position: -864px 0px; }
     }
 
-    /* Estado 3: Mikey sentado (cuadros 6 al 10 -> 5 cuadros) */
+    /* 2. Sentado existiendo (6 cuadros = 576px) */
     .estado-sentado {
-      animation: animSentado 2.2s steps(5) infinite;
+      background-image: url('mikeysentado.png');
+      background-size: 576px 96px !important;
+      animation: animSentado 2s steps(6) infinite;
     }
 
     @keyframes animSentado {
-      from { background-position: -576px 0px; }
-      to   { background-position: -1056px 0px; }
+      from { background-position: 0px 0px; }
+      to   { background-position: -576px 0px; }
     }
 
-    /* Estado 4: Mikey gateando (sheet de 11 cuadros) */
-    .sheet-caminando {
-      width: 96px !important;
-      height: 96px !important;
+    /* 3. Gateando de un lado a otro (11 cuadros = 1056px) */
+    .estado-caminando {
       background-image: url('1798401072347.png');
-      background-repeat: no-repeat;
       background-size: 1056px 96px !important;
-      image-rendering: pixelated;
       animation: animGateo 3.66s steps(11) infinite, moverPantalla 8s linear infinite;
     }
 
@@ -160,6 +160,30 @@
       75%  { transform: translateX(48px) scaleX(-1); }
       76%  { transform: translateX(48px) scaleX(1); }
       100% { transform: translateX(0px) scaleX(1); }
+    }
+
+    /* 4. Comiendo pizza (10 cuadros = 960px) */
+    .estado-comiendo {
+      background-image: url('mikeycomiendo.png');
+      background-size: 960px 96px !important;
+      animation: animComer 2.5s steps(10) infinite;
+    }
+
+    @keyframes animComer {
+      from { background-position: 0px 0px; }
+      to   { background-position: -960px 0px; }
+    }
+
+    /* 5. Jugando / Festejando (5 cuadros = 480px) */
+    .estado-jugando {
+      background-image: url('mikeyjugando.png');
+      background-size: 480px 96px !important;
+      animation: animJugar 1.5s steps(5) infinite;
+    }
+
+    @keyframes animJugar {
+      from { background-position: 0px 0px; }
+      to   { background-position: -480px 0px; }
     }
 
     .status-text {
@@ -223,7 +247,7 @@
       </div>
 
       <div class="sprite-container">
-        <div id="sprite" class="sheet-original estado-huevo"></div>
+        <div id="sprite" class="sprite-box sheet-eclosion estado-huevo"></div>
       </div>
 
       <div class="status-text" id="msg">¡Toca PIZZA para nacer!</div>
@@ -256,6 +280,7 @@
     let hunger = 50;
     let happy = 50;
     let soundOn = true;
+    let accionTimeout = null;
 
     function beep(freq = 520, duration = 0.08) {
       if (!soundOn) return;
@@ -280,13 +305,17 @@
 
     function actualizarVista() {
       if (estado === 'huevo') {
-        sprite.className = 'sheet-original estado-huevo';
+        sprite.className = 'sprite-box sheet-eclosion estado-huevo';
       } else if (estado === 'naciendo') {
-        sprite.className = 'sheet-original estado-naciendo';
+        sprite.className = 'sprite-box sheet-eclosion estado-naciendo';
       } else if (estado === 'sentado') {
-        sprite.className = 'sheet-original estado-sentado';
+        sprite.className = 'sprite-box estado-sentado';
       } else if (estado === 'caminando') {
-        sprite.className = 'sheet-caminando';
+        sprite.className = 'sprite-box estado-caminando';
+      } else if (estado === 'comiendo') {
+        sprite.className = 'sprite-box estado-comiendo';
+      } else if (estado === 'jugando') {
+        sprite.className = 'sprite-box estado-jugando';
       }
     }
 
@@ -304,21 +333,29 @@
         msg.textContent = '¡El huevo se rompe...!';
         actualizarVista();
 
-        setTimeout(() => {
+        accionTimeout = setTimeout(() => {
           beep(880, 0.25);
           estado = 'sentado';
           msg.textContent = '¡Nació Mikey bebé!';
           actualizarVista();
-        }, 1800);
+        }, 2500);
         return;
       }
 
+      clearTimeout(accionTimeout);
       beep(600);
       hunger = Math.min(100, hunger + 15);
-      estado = 'sentado';
+      estado = 'comiendo';
       actualizarVista();
       msg.textContent = '¡Cowabunga! Rica pizza';
       updateStats();
+
+      accionTimeout = setTimeout(() => {
+        if (estado === 'comiendo') {
+          estado = 'sentado';
+          actualizarVista();
+        }
+      }, 3500);
     }
 
     function play() {
@@ -327,41 +364,51 @@
         msg.textContent = '¡Primero tiene que nacer!';
         return;
       }
+
+      clearTimeout(accionTimeout);
       beep(740);
       happy = Math.min(100, happy + 15);
       hunger = Math.max(0, hunger - 5);
-      estado = 'caminando';
+      estado = 'jugando';
       actualizarVista();
-      msg.textContent = '¡Mikey salió a gatear!';
+      msg.textContent = '¡Booyakasha! A jugar';
       updateStats();
-    }
 
-    function resetEgg() {
-      beep(320, 0.15);
-      estado = 'huevo';
-      hunger = 50;
-      happy = 50;
-      msg.textContent = '¡Toca PIZZA para nacer!';
-      updateStats();
-      actualizarVista();
-    }
+      accionTimeout = setTimeout(() => {
+        if (estado === 'jugando') {
+estado = 'sentado';
+actualizarVista();
+}
+}, 3500);
+}
+function resetEgg() {
+clearTimeout(accionTimeout);
+beep(320, 0.15);
+estado = 'huevo';
+hunger = 50;
+happy = 50;
+msg.textContent = '¡Toca PIZZA para nacer!';
+updateStats();
+actualizarVista();
+}
+// Alterna solo entre sentado y gateando cada 8 segundos cuando no está comiendo/jugando
+setInterval(() => {
+if (estado === 'sentado') {
+estado = 'caminando';
+actualizarVista();
+} else if (estado === 'caminando') {
+estado = 'sentado';
+actualizarVista();
+}
+}, 8000);
+// Baja un poco las barras con el tiempo
+setInterval(() => {
+if (estado === 'huevo' || estado === 'naciendo') return;
+hunger = Math.max(0, hunger - 1);
+happy = Math.max(0, happy - 1);
+updateStats();
+}, 15000);
 
-    setInterval(() => {
-      if (estado === 'sentado') {
-        estado = 'caminando';
-        actualizarVista();
-      } else if (estado === 'caminando') {
-        estado = 'sentado';
-        actualizarVista();
-      }
-    }, 8000);
 
-    setInterval(() => {
-      if (estado === 'huevo' || estado === 'naciendo') return;
-      hunger = Math.max(0, hunger - 1);
-      happy = Math.max(0, happy - 1);
-      updateStats();
-    }, 15000);
-  </script>
-</body>
-</html>
+
+<FollowUp>
